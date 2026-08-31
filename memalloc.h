@@ -3,17 +3,9 @@
 
 #include <cstddef>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void *malloc(size_t size);
-void free(void *block);
-void *calloc(size_t num, size_t nsize);
-void *realloc(void *block, size_t size);
-
-#ifdef __cplusplus
-}
-#endif
+void *my_malloc(size_t size);
+void my_free(void *block);
+void *my_calloc(size_t num, size_t nsize);
+void *my_realloc(void *block, size_t size);
 
 #endif

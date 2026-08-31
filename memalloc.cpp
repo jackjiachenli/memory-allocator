@@ -1,4 +1,5 @@
 #include "memalloc.h"
+
 #include <cstring>
 #include <pthread.h>
 #include <sys/mman.h>
@@ -48,7 +49,7 @@ header_t *get_free_block(size_t size) {
   return NULL;
 }
 
-void *malloc(size_t size) {
+void *my_malloc(size_t size) {
   if (!size) {
     return NULL;
   }
@@ -105,7 +106,7 @@ void *malloc(size_t size) {
   return (void *)(header + 1);
 }
 
-void free(void *block) {
+void my_free(void *block) {
   pthread_mutex_lock(&global_malloc_lock);
 
   header_t *header = (header_t *)block - 1;
@@ -146,7 +147,7 @@ void free(void *block) {
   }
 }
 
-void *calloc(size_t num, size_t nsize) {
+void *my_calloc(size_t num, size_t nsize) {
   size_t size;
   void *block;
 
@@ -158,7 +159,7 @@ void *calloc(size_t num, size_t nsize) {
   if (num != 0 && size / num != nsize)
     return NULL;
 
-  block = malloc(size);
+  block = my_malloc(size);
   if (!block)
     return NULL;
 
@@ -166,22 +167,22 @@ void *calloc(size_t num, size_t nsize) {
   return block;
 }
 
-void *realloc(void *block, size_t size) {
+void *my_realloc(void *block, size_t size) {
   if (!block)
-    return malloc(size);
+    return my_malloc(size);
   if (!size) {
-    free(block);
+    my_free(block);
     return NULL;
   }
   header_t *header = (header_t *)block - 1;
   if (header->s.size >= size)
     return block;
 
-  void *ret = malloc(size);
+  void *ret = my_malloc(size);
 
   if (ret) {
     memcpy(ret, block, header->s.size);
-    free(block);
+    my_free(block);
   }
 
   return ret;
